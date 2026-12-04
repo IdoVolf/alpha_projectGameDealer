@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "553714639195",
+    "project_id": "alpha-project-gamedealer",
+    "storage_bucket": "alpha-project-gamedealer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:553714639195:android:0843ec6f1cb9d9cce37a7e",
+        "android_client_info": {
+          "package_name": "com.example.alpha_projectgamedealer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXRzNiGXc9atQssip2fxV0Z-wXwrLFyp8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
