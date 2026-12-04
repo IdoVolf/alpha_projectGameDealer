@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/homeFragment">
+    app:startDestination="@id/loginFragment">
 
     <fragment
         android:id="@+id/homeFragment"
@@ -29,4 +29,8 @@
         android:label="Fragment 4"
         tools:layout="@layout/fragment_4" />
 
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.alpha_projectgamedealer.fragments.ui.login.LoginFragment"
+        android:label="Login" />
 </navigation>
