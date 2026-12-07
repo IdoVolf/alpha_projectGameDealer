@@ -1,3 +1,4 @@
+
 package com.example.alpha_projectgamedealer.fragments.ui.login;
 
 import androidx.lifecycle.LiveData;
@@ -7,63 +8,84 @@ import androidx.lifecycle.ViewModel;
 import android.util.Patterns;
 
 import com.example.alpha_projectgamedealer.fragments.data.LoginRepository;
-import com.example.alpha_projectgamedealer.fragments.data.Result;
-import com.example.alpha_projectgamedealer.fragments.data.model.LoggedInUser;
 import com.example.alpha_projectgamedealer.R;
+
 public class LoginViewModel extends ViewModel {
 
-    private MutableLiveData<LoginFormState> loginFormState = new MutableLiveData<>();
-    private MutableLiveData<LoginResult> loginResult = new MutableLiveData<>();
-    private LoginRepository loginRepository;
+    private final LoginRepository loginRepository;
 
-    LoginViewModel(LoginRepository loginRepository) {
+    private final MutableLiveData<LoginFormState> loginFormState =
+            new MutableLiveData<>(new LoginFormState(false));
+    private final MutableLiveData<Boolean> authSuccess =
+            new MutableLiveData<>();
+
+    private final MutableLiveData<String> authError =
+            new MutableLiveData<>();
+
+    public LoginViewModel(LoginRepository loginRepository) {
         this.loginRepository = loginRepository;
     }
 
-    LiveData<LoginFormState> getLoginFormState() {
+    public LiveData<LoginFormState> getLoginFormState() {
         return loginFormState;
     }
 
-    LiveData<LoginResult> getLoginResult() {
-        return loginResult;
+    public LiveData<Boolean> getAuthSuccess() {
+        return authSuccess;
     }
 
-    public void login(String username, String password) {
-        // can be launched in a separate asynchronous job
-        Result<LoggedInUser> result = loginRepository.login(username, password);
-
-        if (result instanceof Result.Success) {
-            LoggedInUser data = ((Result.Success<LoggedInUser>) result).getData();
-            loginResult.setValue(new LoginResult(new LoggedInUserView(data.getDisplayName())));
-        } else {
-            loginResult.setValue(new LoginResult(R.string.login_failed));
-        }
+    public LiveData<String> getAuthError() {
+        return authError;
     }
 
-    public void loginDataChanged(String username, String password) {
-        if (!isUserNameValid(username)) {
-            loginFormState.setValue(new LoginFormState(R.string.invalid_username, null));
+    public void login(String email, String password) {
+        authSuccess.setValue(false);
+        authError.setValue(null);
+
+        loginRepository.login(email, password, task -> {
+            if (task.isSuccessful()) {
+                authSuccess.setValue(true);
+            } else {
+                authError.setValue(task.getException() != null
+                        ? task.getException().getMessage()
+                        : "Login failed");
+            }
+        });
+    }
+
+    public void register(String email, String password) {
+        authSuccess.setValue(false);
+        authError.setValue(null);
+
+        loginRepository.register(email, password, task -> {
+            if (task.isSuccessful()) {
+                authSuccess.setValue(true);
+            } else {
+                authError.setValue(task.getException() != null
+                        ? task.getException().getMessage()
+                        : "Registration failed");
+            }
+        });
+    }
+
+    public void loginDataChanged(String email, String password) {
+        if (!isEmailValid(email)) {
+            loginFormState.setValue(
+                    new LoginFormState(R.string.invalid_username, null));
         } else if (!isPasswordValid(password)) {
-            loginFormState.setValue(new LoginFormState(null, R.string.invalid_password));
+            loginFormState.setValue(
+                    new LoginFormState(null, R.string.invalid_password));
         } else {
             loginFormState.setValue(new LoginFormState(true));
         }
     }
 
-    // A placeholder username validation check
-    private boolean isUserNameValid(String username) {
-        if (username == null) {
-            return false;
-        }
-        if (username.contains("@")) {
-            return Patterns.EMAIL_ADDRESS.matcher(username).matches();
-        } else {
-            return !username.trim().isEmpty();
-        }
+    private boolean isEmailValid(String email) {
+        return email != null &&
+                Patterns.EMAIL_ADDRESS.matcher(email).matches();
     }
 
-    // A placeholder password validation check
     private boolean isPasswordValid(String password) {
-        return password != null && password.trim().length() > 5;
+        return password != null && password.length() >= 6;
     }
 }

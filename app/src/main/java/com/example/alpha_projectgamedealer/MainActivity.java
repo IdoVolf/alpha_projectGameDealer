@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        auth = FirebaseAuth.getInstance();
+        auth = FirebaseAuth.getInstance(); //getting fire auth
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
@@ -31,20 +31,20 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager() //getting navgost
                 .findFragmentById(R.id.navHostFragment);
         if (navHostFragment != null) {
             NavController navController = navHostFragment.getNavController();
-            if (auth.getCurrentUser() != null) {
+            if (auth.getCurrentUser() != null) { //if fireauth connected go to home frag otherwise default fragment is login
                 navController.navigate(R.id.homeFragment);
             }
-            BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigation);
+            BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigation); //getting navbar
             NavigationUI.setupWithNavController(bottomNavigationView, navController);
 
-            //hiding nav bar when it login
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
 
-                if (destination.getId() == R.id.loginFragment) {
+                if (destination.getId() == R.id.loginFragment) { //hiding nav bar when it login
+
                     bottomNavigationView.setVisibility(View.GONE);
                 } else {
                     bottomNavigationView.setVisibility(View.VISIBLE);

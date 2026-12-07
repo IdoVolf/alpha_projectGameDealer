@@ -1,12 +1,13 @@
+
 package com.example.alpha_projectgamedealer.fragments.ui.login;
 
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -22,14 +23,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.alpha_projectgamedealer.databinding.FragmentLoginBinding;
-
 import com.example.alpha_projectgamedealer.R;
-import com.google.firebase.auth.FirebaseAuth;
+
 public class LoginFragment extends Fragment {
 
     private LoginViewModel loginViewModel;
     private FragmentLoginBinding binding;
-    private FirebaseAuth auth;
 
     @Nullable
     @Override
@@ -39,147 +38,114 @@ public class LoginFragment extends Fragment {
 
         binding = FragmentLoginBinding.inflate(inflater, container, false);
         return binding.getRoot();
-
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
         loginViewModel = new ViewModelProvider(this, new LoginViewModelFactory())
                 .get(LoginViewModel.class);
 
         final EditText usernameEditText = binding.username;
         final EditText passwordEditText = binding.password;
         final Button loginButton = binding.login;
-        final Button SighInButton = binding.register;
+        final Button signInButton = binding.register;
         final ProgressBar loadingProgressBar = binding.loading;
-        auth = FirebaseAuth.getInstance();
 
-        loginViewModel.getLoginFormState().observe(getViewLifecycleOwner(), new Observer<LoginFormState>() {
-            @Override
-            public void onChanged(@Nullable LoginFormState loginFormState) {
-                if (loginFormState == null) {
-                    return;
-                }
-                loginButton.setEnabled(loginFormState.isDataValid());
-                if (loginFormState.getUsernameError() != null) {
-                    usernameEditText.setError(getString(loginFormState.getUsernameError()));
-                }
-                if (loginFormState.getPasswordError() != null) {
-                    passwordEditText.setError(getString(loginFormState.getPasswordError()));
-                }
+        // Observe form validation
+        loginViewModel.getLoginFormState().observe(getViewLifecycleOwner(), loginFormState -> {
+            if (loginFormState == null) {
+                return;
+            }
+
+            loginButton.setEnabled(loginFormState.isDataValid());
+            signInButton.setEnabled(loginFormState.isDataValid());
+
+            if (loginFormState.getUsernameError() != null) {
+                usernameEditText.setError(getString(loginFormState.getUsernameError()));
+            }
+
+            if (loginFormState.getPasswordError() != null) {
+                passwordEditText.setError(getString(loginFormState.getPasswordError()));
             }
         });
 
-        loginViewModel.getLoginResult().observe(getViewLifecycleOwner(), new Observer<LoginResult>() {
-            @Override
-            public void onChanged(@Nullable LoginResult loginResult) {
-                if (loginResult == null) {
-                    return;
-                }
+        // Observe authentication success
+        loginViewModel.getAuthSuccess().observe(getViewLifecycleOwner(), success -> {
+            if (Boolean.TRUE.equals(success)) {
                 loadingProgressBar.setVisibility(View.GONE);
-                if (loginResult.getError() != null) {
-                    showLoginFailed(loginResult.getError());
-                }
-                if (loginResult.getSuccess() != null) {
-                    updateUiWithUser(loginResult.getSuccess());
-                }
+
+                Toast.makeText(getContext(),
+                        "Authentication successful!",
+                        Toast.LENGTH_SHORT).show();
+
+                NavHostFragment.findNavController(this)
+                        .navigate(R.id.homeFragment);
             }
         });
 
+        // Observe authentication errors
+        loginViewModel.getAuthError().observe(getViewLifecycleOwner(), error -> {
+            if (error != null) {
+                loadingProgressBar.setVisibility(View.GONE);
+
+                Toast.makeText(getContext(),
+                        error,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+
+        // Validate inputs when text changes
         TextWatcher afterTextChangedListener = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                // ignore
             }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                // ignore
             }
 
             @Override
             public void afterTextChanged(Editable s) {
-                loginViewModel.loginDataChanged(usernameEditText.getText().toString(),
+                loginViewModel.loginDataChanged(
+                        usernameEditText.getText().toString(),
                         passwordEditText.getText().toString());
             }
         };
+
         usernameEditText.addTextChangedListener(afterTextChangedListener);
         passwordEditText.addTextChangedListener(afterTextChangedListener);
-        passwordEditText.setOnEditorActionListener(new TextView.OnEditorActionListener() {
 
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
-                    loginViewModel.login(usernameEditText.getText().toString(),
-                            passwordEditText.getText().toString());
-                }
-                return false;
+        // Login using keyboard Done button
+        passwordEditText.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                loginViewModel.login(
+                        usernameEditText.getText().toString().trim(),
+                        passwordEditText.getText().toString());
+
+                loadingProgressBar.setVisibility(View.VISIBLE);
             }
+            return false;
         });
 
+        // Login button
         loginButton.setOnClickListener(v -> {
             String email = usernameEditText.getText().toString().trim();
             String password = passwordEditText.getText().toString();
 
             loadingProgressBar.setVisibility(View.VISIBLE);
-
-            auth.signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(task -> {
-                        loadingProgressBar.setVisibility(View.GONE);
-
-                        if (task.isSuccessful()) {
-                            Toast.makeText(getContext(), "Login successful!", Toast.LENGTH_SHORT).show();
-                            NavHostFragment.findNavController(this)
-                                    .navigate(R.id.homeFragment);
-                        } else {
-                            Toast.makeText(getContext(),
-                                    task.getException().getMessage(),
-                                    Toast.LENGTH_LONG).show();
-                        }
-                    });
+            loginViewModel.login(email, password);
         });
-        SighInButton.setOnClickListener(v -> {
+
+        // Register button
+        signInButton.setOnClickListener(v -> {
             String email = usernameEditText.getText().toString().trim();
             String password = passwordEditText.getText().toString();
+
             loadingProgressBar.setVisibility(View.VISIBLE);
-
-            auth.createUserWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(task -> {
-                        loadingProgressBar.setVisibility(View.GONE);
-
-                        if (task.isSuccessful()) {
-                            Toast.makeText(getContext(),
-                                    "Account created successfully!",
-                                    Toast.LENGTH_SHORT).show();
-                            loginButton.performClick();
-                            NavHostFragment.findNavController(this)
-                                    .navigate(R.id.homeFragment);
-                        } else {
-                            Toast.makeText(getContext(),
-                                    task.getException().getMessage(),
-                                    Toast.LENGTH_LONG).show();
-                        }
-                    });
+            loginViewModel.register(email, password);
         });
-    }
-
-
-    private void updateUiWithUser(LoggedInUserView model) {
-        String welcome = getString(R.string.welcome) + model.getDisplayName();
-        // TODO : initiate successful logged in experience
-        if (getContext() != null && getContext().getApplicationContext() != null) {
-            Toast.makeText(getContext().getApplicationContext(), welcome, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void showLoginFailed(@StringRes Integer errorString) {
-        if (getContext() != null && getContext().getApplicationContext() != null) {
-            Toast.makeText(
-                    getContext().getApplicationContext(),
-                    errorString,
-                    Toast.LENGTH_LONG).show();
-        }
     }
 
     @Override
