@@ -1,11 +1,11 @@
 
-package com.example.alpha_projectgamedealer.fragments.ui.login;
+package com.example.alpha_projectgamedealer.viewmodels;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.alpha_projectgamedealer.fragments.data.LoginRepository;
+import com.example.alpha_projectgamedealer.repositories.LoginRepository;
 
 public class LoginViewModelFactory implements ViewModelProvider.Factory {
 

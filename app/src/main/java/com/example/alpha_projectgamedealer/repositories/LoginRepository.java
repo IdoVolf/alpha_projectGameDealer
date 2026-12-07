@@ -1,5 +1,5 @@
 
-package com.example.alpha_projectgamedealer.fragments.data;
+package com.example.alpha_projectgamedealer.repositories;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.firebase.auth.AuthResult;

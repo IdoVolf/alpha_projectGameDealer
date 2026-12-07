@@ -1,5 +1,5 @@
 
-package com.example.alpha_projectgamedealer.fragments.ui.login;
+package com.example.alpha_projectgamedealer.viewmodels;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel;
 
 import android.util.Patterns;
 
-import com.example.alpha_projectgamedealer.fragments.data.LoginRepository;
+import com.example.alpha_projectgamedealer.repositories.LoginRepository;
 import com.example.alpha_projectgamedealer.R;
 
 public class LoginViewModel extends ViewModel {

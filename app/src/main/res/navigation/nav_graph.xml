@@ -31,6 +31,6 @@
 
     <fragment
         android:id="@+id/loginFragment"
-        android:name="com.example.alpha_projectgamedealer.fragments.ui.login.LoginFragment"
+        android:name="com.example.alpha_projectgamedealer.fragments.LoginFragment"
         android:label="Login" />
 </navigation>
