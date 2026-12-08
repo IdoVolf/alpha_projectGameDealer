@@ -12,6 +12,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
+import com.example.alpha_projectgamedealer.notifications.NotificationHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import androidx.navigation.Navigation;
@@ -21,6 +22,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        NotificationHelper.createNotificationChannel(this);
         auth = FirebaseAuth.getInstance(); //getting fire auth
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
