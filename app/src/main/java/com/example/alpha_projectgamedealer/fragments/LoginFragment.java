@@ -1,10 +1,10 @@
-
 package com.example.alpha_projectgamedealer.fragments;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import android.os.Bundle;
@@ -79,8 +79,12 @@ public class LoginFragment extends Fragment {
                         "Authentication successful!",
                         Toast.LENGTH_SHORT).show();
 
+                NavOptions navOptions = new NavOptions.Builder()
+                        .setPopUpTo(R.id.loginFragment, true)
+                        .build();
+
                 NavHostFragment.findNavController(this)
-                        .navigate(R.id.homeFragment);
+                        .navigate(R.id.homeFragment, null, navOptions);
             }
         });
 

@@ -9,13 +9,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
 import com.example.alpha_projectgamedealer.notifications.NotificationHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
-import androidx.navigation.Navigation;
+
 public class MainActivity extends AppCompatActivity {
 
     private FirebaseAuth auth;
@@ -33,12 +34,15 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager() //getting navgost
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager() //getting navhost
                 .findFragmentById(R.id.navHostFragment);
         if (navHostFragment != null) {
             NavController navController = navHostFragment.getNavController();
-            if (auth.getCurrentUser() != null) { //if fireauth connected go to home frag otherwise default fragment is login
-                navController.navigate(R.id.homeFragment);
+            if (auth.getCurrentUser() != null) { //if fireauth connected go to home frag, popping login from backstack
+                NavOptions navOptions = new NavOptions.Builder()
+                        .setPopUpTo(R.id.loginFragment, true)
+                        .build();
+                navController.navigate(R.id.homeFragment, null, navOptions);
             }
             BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigation); //getting navbar
             NavigationUI.setupWithNavController(bottomNavigationView, navController);
@@ -54,7 +58,5 @@ public class MainActivity extends AppCompatActivity {
 
             });
         }
-
-
     }
 }
