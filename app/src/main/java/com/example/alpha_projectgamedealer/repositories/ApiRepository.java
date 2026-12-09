@@ -1,4 +1,4 @@
-package com.example.alpha_projectgamedealer.repo;
+package com.example.alpha_projectgamedealer.repositories;
 
 import com.example.alpha_projectgamedealer.models.ApiData;
 
