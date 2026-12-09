@@ -16,4 +16,8 @@
         android:id="@+id/fragment4"
         android:title="Fragment 4" />
 
+    <item
+        android:id="@+id/fragment5"
+        android:title="Fragment 5" />
+
 </menu>

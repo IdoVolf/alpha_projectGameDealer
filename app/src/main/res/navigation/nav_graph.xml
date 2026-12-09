@@ -30,6 +30,12 @@
         tools:layout="@layout/fragment_4" />
 
     <fragment
+        android:id="@+id/fragment5"
+        android:name="com.example.alpha_projectgamedealer.fragments.Fragment5"
+        android:label="Fragment 5"
+        tools:layout="@layout/fragment_5" />
+
+    <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.alpha_projectgamedealer.fragments.LoginFragment"
         android:label="Login" />
