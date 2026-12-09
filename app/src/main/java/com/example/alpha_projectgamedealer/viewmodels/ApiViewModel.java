@@ -4,7 +4,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.alpha_projectgamedealer.models.ApiData;
-import com.example.alpha_projectgamedealer.repo.ApiRepository;
+import com.example.alpha_projectgamedealer.repositories.ApiRepository;
 
 public class ApiViewModel extends ViewModel {
 
