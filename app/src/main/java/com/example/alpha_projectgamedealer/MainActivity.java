@@ -15,6 +15,9 @@ import androidx.navigation.ui.NavigationUI;
 
 import com.example.alpha_projectgamedealer.notifications.NotificationHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends AppCompatActivity {
@@ -23,6 +26,12 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        FirebaseApp.initializeApp(this);
+
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                DebugAppCheckProviderFactory.getInstance()
+        );
+
         NotificationHelper.createNotificationChannel(this);
         auth = FirebaseAuth.getInstance(); //getting fire auth
         super.onCreate(savedInstanceState);
